@@ -35,4 +35,4 @@ document.addEventListener('DOMContentLoaded',function(){
  document.querySelectorAll('header svg.lucide-menu').forEach(s=>{s.parentElement.style.cursor='pointer';s.parentElement.addEventListener('click',()=>{let el=document.getElementById('colecao')||document.querySelector('main');el.scrollIntoView({behavior:'smooth'});});});
 });
 })();
-document.addEventListener('DOMContentLoaded',function(){if(window.CHIC_IMG){document.querySelectorAll('img').forEach(function(im){var src=im.getAttribute('src');if(src&&CHIC_IMG[src])im.src=CHIC_IMG[src];});}});
+(function(){if(window.CHIC_IMG){document.querySelectorAll('img').forEach(function(im){var src=im.getAttribute('src');if(src&&CHIC_IMG[src])im.src=CHIC_IMG[src];})}})();
