@@ -1,0 +1,21 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Encomenda — ÁTIRE</title><style>body{font-family:system-ui,Arial,sans-serif;margin:0;background:#faf7f2;color:#1a1a1a}main{max-width:760px;margin:auto;padding:36px 20px 80px}h1{font-family:Georgia,serif;font-weight:500;font-size:44px}input,select,button{width:100%;padding:15px;margin:8px 0;box-sizing:border-box;font:inherit}button{background:#1a1a1a;color:#fff;border:0;cursor:pointer;min-height:54px;font-weight:700}.row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #e8ded2;align-items:center}.qty button{width:auto;padding:6px 14px;min-height:0}.logo{letter-spacing:.2em;font-weight:800;color:#1a1a1a;text-decoration:none;font-family:Georgia,serif;font-size:26px}a{color:#1a1a1a}</style></head><body><main><a class="logo" href="/">ÁTIRE</a><h1>A sua encomenda</h1><div id="items"></div><p id="total" style="font-size:20px;font-weight:700"></p>
+<form id="f"><input name="nome" required placeholder="Nome completo"><input name="telefone" required placeholder="Telefone / M-Pesa ou e-Mola"><input name="email" type="email" placeholder="E-mail"><input name="endereco" required placeholder="Endereço de entrega em Maputo"><select name="forma"><option>M-Pesa</option><option>e-Mola</option></select><button>Confirmar encomenda</button></form><p id="m" role="status"></p>
+<p><a href="/">Continuar a ver a loja</a> · <a href="/conta.html">A minha conta</a> · <a href="/chat.html">Chat</a></p></main>
+<script src="/supabase.js"></script><script>
+let cart=JSON.parse(localStorage.chic_cart||'[]');
+function render(){let box=document.getElementById('items');
+ if(!cart.length){box.innerHTML='<p>Ainda não escolheu nenhuma peça. <a href="/">Ver a coleção</a></p>';}
+ else box.innerHTML=cart.map((i,x)=>'<div class="row"><span><b>'+i.name+'</b><br>'+Number(i.price).toLocaleString('pt-MZ')+' MT</span><span class="qty"><button type="button" onclick="chg('+x+',-1)">−</button> '+i.qty+' <button type="button" onclick="chg('+x+',1)">+</button></span></div>').join('');
+ let t=cart.reduce((s,i)=>s+i.price*i.qty,0);
+ document.getElementById('total').textContent=cart.length?'Total: '+t.toLocaleString('pt-MZ')+' MT · Pagamento pendente, sem cobrança automática.':'';}
+window.chg=function(x,d){cart[x].qty+=d;if(cart[x].qty<1)cart.splice(x,1);localStorage.chic_cart=JSON.stringify(cart);render();};
+render();
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();let m=document.getElementById('m');
+ if(!localStorage.chic_token){location.href='/conta.html?next='+encodeURIComponent('/encomenda.html');return;}
+ if(!cart.length){m.textContent='Escolha primeiro uma peça na loja.';return;}
+ let fd=new FormData(e.target);let t=cart.reduce((s,i)=>s+i.price*i.qty,0);
+ try{let n=await saveOrder(cart.map(i=>({name:i.name,price:i.price,qty:i.qty})),fd.get('nome'),fd.get('telefone'),fd.get('email')||localStorage.chic_email,t,fd.get('forma'),'Entrega: '+fd.get('endereco'));
+ cart=[];localStorage.chic_cart='[]';render();e.target.reset();
+ m.innerHTML='Encomenda <b>'+n+'</b> registada. Pagamento pendente, sem cobrança automática. Falamos consigo no chat para confirmar a entrega.';
+ }catch(err){m.textContent='Não foi possível registar: '+err.message;}};
+</script></body></html>
