@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded',function(){
    el.textContent='Adicionar à Encomenda';
    el.addEventListener('click',function(e){e.preventDefault();
     let name=h1s.length?h1s[h1s.length-1].textContent.trim():'Produto ÁTIRE';
-    let m=document.body.innerText.match(/([\d.]+)\s*MT/);let price=m?parseInt(m[1].replace(/\./g,'')):0;
+    let m=document.body.innerText.match(/([\d.,]+)\s*MT/);let price=m?parseInt(m[1].replace(/[.,]/g,'')):0;
     let size='';document.querySelectorAll('button').forEach(b=>{if(b.dataset.sel)size=b.textContent.trim();});
     chicAdd(name+(size?' · Tam. '+size:''),price);});
   }
